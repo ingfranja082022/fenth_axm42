@@ -2,11 +2,13 @@ import express from 'express'
 import cors from 'cors'
 import nodemailer from 'nodemailer'
 import dotenv from 'dotenv'
+import { registerDocuSignRoutes } from './server/docusign.js'
+import { registerWhatsAppRoutes, startWhatsAppReminderScheduler } from './server/whatsapp.js'
 
 dotenv.config()
 
 const app = express()
-const PORT = process.env.PORT || 3001
+const PORT = Number(process.env.API_PORT || process.env.PORT || 3001)
 
 // 1. Permitir CORS para desarrollo y producción
 app.use(cors({
@@ -14,7 +16,14 @@ app.use(cors({
   credentials: true
 }))
 
-app.use(express.json())
+app.use(express.json({
+  verify: (request, response, body) => {
+    request.rawBody = Buffer.from(body)
+  },
+}))
+
+registerDocuSignRoutes(app)
+registerWhatsAppRoutes(app)
 
 // 2. Ruta de comprobación (Health Check) para GoDaddy
 app.get('/', (req, res) => {
@@ -85,4 +94,5 @@ app.post('/api/contact', async (req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Servidor de contacto ejecutándose en puerto ${PORT} en 0.0.0.0`)
+  startWhatsAppReminderScheduler()
 })

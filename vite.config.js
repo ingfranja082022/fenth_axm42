@@ -13,6 +13,13 @@ export default defineConfig({
     }
   },
   preview: {
-    allowedHosts: true
+    port: process.env.VITE_PREVIEW_PORT ? Number(process.env.VITE_PREVIEW_PORT) : 4173,
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true
+      }
+    }
   }
 })
