@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite'
 
+const runtimePort = Number(process.env.PORT || process.env.VITE_PREVIEW_PORT) || 3000
+
 export default defineConfig({
   server: {
     host: '0.0.0.0',
@@ -13,7 +15,9 @@ export default defineConfig({
     }
   },
   preview: {
-    port: process.env.VITE_PREVIEW_PORT ? Number(process.env.VITE_PREVIEW_PORT) : 3000,
+    host: '0.0.0.0',
+    port: runtimePort,
+    strictPort: true,
     allowedHosts: true,
     proxy: {
       '/api': {
