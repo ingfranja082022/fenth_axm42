@@ -25,7 +25,7 @@ npm run dev
 ## Configurar autenticación con Supabase
 
 1. En Supabase, abre **Project Settings → API** y copia la URL del proyecto y la clave pública `anon`/publishable.
-2. Si todavía no tienes `.env`, cópialo desde `.env.example`; luego asigna `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Conserva también `API_PORT=3001` para que el backend no tome por error el puerto del frontend si `.env` contiene `PORT`.
+2. Si todavía no tienes `.env`, cópialo desde `.env.example`; luego asigna `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Para desarrollo local, conserva `API_PORT=3001` y evita definir un `PORT` distinto en `.env`. En GoDaddy, el servidor prioriza el `PORT` que asigna la plataforma.
 3. En **Authentication → Providers → Email**, desactiva **Confirm email** para que el registro cree una sesión inmediatamente. En **URL Configuration**, configura las URL locales y de producción permitidas.
 4. Reinicia Vite después de guardar `.env`.
 
@@ -132,7 +132,7 @@ Antes de habilitar la integración:
    npm run server
    ```
 
-   Debe indicar que escucha en el puerto `3001` (`API_PORT`). Si muestra otro puerto, corrige `API_PORT` en `.env`; el proxy del preview envía `/api` a `3001`.
+   En desarrollo local debe indicar que escucha en el puerto `3001` (`API_PORT`). Si muestra otro puerto, revisa `API_PORT` y `PORT` en `.env`; el proxy del preview envía `/api` a `3001`. En GoDaddy, el servidor escucha en `process.env.PORT` si la plataforma lo define.
 
    En otra terminal, crea y ejecuta el preview:
 

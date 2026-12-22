@@ -8,7 +8,7 @@ import { registerWhatsAppRoutes, startWhatsAppReminderScheduler } from './server
 dotenv.config()
 
 const app = express()
-const PORT = Number(process.env.API_PORT || process.env.PORT || 3000)
+const PORT = Number(process.env.PORT || process.env.API_PORT || 3000)
 
 // 1. Permitir CORS para desarrollo y producción
 app.use(cors({
