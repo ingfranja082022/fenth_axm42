@@ -13,7 +13,7 @@ export default defineConfig({
     }
   },
   preview: {
-    port: process.env.VITE_PREVIEW_PORT ? Number(process.env.VITE_PREVIEW_PORT) : 4173,
+    port: process.env.VITE_PREVIEW_PORT ? Number(process.env.VITE_PREVIEW_PORT) : 3000,
     allowedHosts: true,
     proxy: {
       '/api': {
