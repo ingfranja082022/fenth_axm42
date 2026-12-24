@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/docusign/(.*)", "destination": "/api/docusign/[...path]" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
