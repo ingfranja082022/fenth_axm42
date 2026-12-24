@@ -3,34 +3,25 @@ import express from 'express';
 const app = express();
 app.use(express.json());
 
-let targetPromise;
+let initializedPromise;
 
-async function resolveTarget() {
-  if (!targetPromise) {
-    targetPromise = import('../../server/docusign.js').then((mod) => {
-      const candidate =
-        mod?.default ||
-        mod?.router ||
-        mod?.docusignRouter ||
-        mod?.app ||
-        mod;
-
-      if (typeof candidate === 'function') {
-        return candidate;
+async function ensureRoutesRegistered() {
+  if (!initializedPromise) {
+    initializedPromise = import('../../server/docusign.js').then((mod) => {
+      if (typeof mod?.registerDocuSignRoutes === 'function') {
+        mod.registerDocuSignRoutes(app);
+        return true;
       }
-
-      throw new Error(
-        `server/docusign.js no exportó una función/router válido. Keys: ${Object.keys(mod || {}).join(', ')}`
-      );
+      throw new Error('No se encontró registerDocuSignRoutes en server/docusign.js');
     });
   }
-  return targetPromise;
+  return initializedPromise;
 }
 
 app.use(async (req, res, next) => {
   try {
-    const target = await resolveTarget();
-    return target(req, res, next);
+    await ensureRoutesRegistered();
+    return next();
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: err.message });
