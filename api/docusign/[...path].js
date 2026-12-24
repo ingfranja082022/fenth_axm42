@@ -1,9 +1,13 @@
 import express from 'express';
-import { registerDocuSignRoutes } from '../../server/docusign.js';
 
 const app = express();
 app.use(express.json());
 
-registerDocuSignRoutes(app);
+const ready = import('../../server/docusign.js').then(({ registerDocuSignRoutes }) => {
+  registerDocuSignRoutes(app);
+});
 
-export default app;
+export default async function handler(req, res) {
+  await ready;
+  return app(req, res);
+}
