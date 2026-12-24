@@ -1,16 +1,26 @@
 import express from 'express';
-import { createRequire } from 'module';
-
-const require = createRequire(import.meta.url);
-const rawMod = require('../../server/docusign.js');
-
-const docusignRouter =
-  rawMod?.default || rawMod?.router || rawMod;
 
 const app = express();
 app.use(express.json());
 
-app.use('/api/docusign', docusignRouter);
-app.use('/', docusignRouter);
+let routerPromise;
+
+async function getDocusignRouter() {
+  if (!routerPromise) {
+    routerPromise = import('../../server/docusign.js').then(
+      (mod) => mod?.default || mod?.router || mod
+    );
+  }
+  return routerPromise;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    const docusignRouter = await getDocusignRouter();
+    return docusignRouter(req, res, next);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 export default app;
